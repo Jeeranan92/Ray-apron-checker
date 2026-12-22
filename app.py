@@ -1,4 +1,9 @@
 import streamlit as st
+import sys
+import plotly
+
+st.write("Python:", sys.version)
+st.write("Plotly version:", plotly.__version__)
 
 st.set_page_config(
     page_title="Lead Apron Equivalence Checker",
