@@ -241,17 +241,6 @@ def show():
                 drawing_mode="rect",
                 key="canvas",
             )
-            canvas_result = st_canvas(
-                fill_color="rgba(15, 52, 96, 0.10)",
-                stroke_width=2,
-                stroke_color="#e07b39",
-                background_image=canvas_image,
-                update_streamlit=True,
-                height=canvas_h,
-                width=canvas_w,
-                drawing_mode="rect",
-                key="canvas",
-            )
 
             rois = _canvas_rects_to_rois(canvas_result, scale_x, scale_y)
             st.session_state["roi_list"] = rois
