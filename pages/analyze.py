@@ -4,7 +4,6 @@ Main Analysis Page — multi-ROI lead apron equivalence checker
 import streamlit as st
 import numpy as np
 import pandas as pd
-from PIL import Image
 import plotly.graph_objects as go
 import plotly.express as px
 from streamlit_drawable_canvas import st_canvas
@@ -194,52 +193,17 @@ def show():
                 "คุณสามารถวาดได้หลาย ROI พร้อมกัน  "
                 "แต่ละ ROI จะถูกวิเคราะห์แยกกัน"
             )
-            
-            # Convert display image to PIL RGB for drawable canvas
-            canvas_array = np.asarray(display_img)
-            
-            # Handle image data type
-            if canvas_array.dtype != np.uint8:
-                canvas_array = np.nan_to_num(canvas_array)
-            
-                if (canvas_array.size > 0
-                        and canvas_array.max() <= 1.0
-                        and canvas_array.min() >= 0):
-                    canvas_array = canvas_array * 255
-            
-                canvas_array = np.clip(canvas_array, 0, 255).astype(np.uint8)
-            
-            # Convert to PIL RGB image
-            if canvas_array.ndim == 2:
-                canvas_image = Image.fromarray(canvas_array).convert("RGB")
-            
-            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 3:
-                canvas_image = Image.fromarray(canvas_array).convert("RGB")
-            
-            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 4:
-                canvas_image = Image.fromarray(canvas_array, mode="RGBA").convert("RGB")
-            
-            else:
-                st.error(f"Unsupported image shape: {canvas_array.shape}")
-                st.stop()
-            
-            # Verify image type
-            assert isinstance(canvas_image, Image.Image)
-            
-            st.write("Canvas image type:", type(canvas_image))
-            st.write("Canvas image size:", canvas_image.size)
-            
-            # Create drawable canvas
+
             canvas_result = st_canvas(
-                fill_color="rgba(15, 52, 96, 0.10)",
-                stroke_width=2,
-                stroke_color="#e07b39",
-                background_image=canvas_image,
-                update_streamlit=True,
-                height=canvas_h,
-                width=canvas_w,
-                drawing_mode="rect",
-                key="canvas",
+                fill_color   = "rgba(15, 52, 96, 0.10)",
+                stroke_width = 2,
+                stroke_color = "#e07b39",
+                background_image = display_img,
+                update_streamlit = True,
+                height           = canvas_h,
+                width            = canvas_w,
+                drawing_mode     = "rect",
+                key              = "canvas",
             )
 
             rois = _canvas_rects_to_rois(canvas_result, scale_x, scale_y)
