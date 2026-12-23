@@ -4,6 +4,7 @@ Main Analysis Page — multi-ROI lead apron equivalence checker
 import streamlit as st
 import numpy as np
 import pandas as pd
+from PIL import Image
 import plotly.graph_objects as go
 import plotly.express as px
 from streamlit_drawable_canvas import st_canvas
@@ -194,16 +195,37 @@ def show():
                 "แต่ละ ROI จะถูกวิเคราะห์แยกกัน"
             )
 
+            
+            # Convert NumPy image to PIL RGB image for drawable canvas
+            if isinstance(display_img, np.ndarray):
+                canvas_image = display_img
+            
+                # Ensure image is uint8
+                if canvas_image.dtype != np.uint8:
+                    canvas_image = np.clip(canvas_image, 0, 255).astype(np.uint8)
+            
+                # Convert grayscale to RGB
+                if canvas_image.ndim == 2:
+                    canvas_image = cv2.cvtColor(canvas_image, cv2.COLOR_GRAY2RGB)
+            
+                # Convert RGBA to RGB if needed
+                elif canvas_image.ndim == 3 and canvas_image.shape[2] == 4:
+                    canvas_image = cv2.cvtColor(canvas_image, cv2.COLOR_RGBA2RGB)
+            
+                canvas_image = Image.fromarray(canvas_image).convert("RGB")
+            else:
+                canvas_image = display_img.convert("RGB")
+            
             canvas_result = st_canvas(
-                fill_color   = "rgba(15, 52, 96, 0.10)",
-                stroke_width = 2,
-                stroke_color = "#e07b39",
-                background_image = display_img,
-                update_streamlit = True,
-                height           = canvas_h,
-                width            = canvas_w,
-                drawing_mode     = "rect",
-                key              = "canvas",
+                fill_color="rgba(15, 52, 96, 0.10)",
+                stroke_width=2,
+                stroke_color="#e07b39",
+                background_image=canvas_image,
+                update_streamlit=True,
+                height=canvas_h,
+                width=canvas_w,
+                drawing_mode="rect",
+                key="canvas",
             )
 
             rois = _canvas_rects_to_rois(canvas_result, scale_x, scale_y)
