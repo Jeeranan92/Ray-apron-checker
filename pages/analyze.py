@@ -215,12 +215,34 @@ def show():
                 canvas_image = Image.fromarray(canvas_image).convert("RGB")
             else:
                 canvas_image = display_img.convert("RGB")
+
+            # Convert NumPy array to PIL Image
+            canvas_image = np.asarray(display_img)
             
+            # Ensure image is uint8
+            if canvas_image.dtype != np.uint8:
+                if np.issubdtype(canvas_image.dtype, np.floating):
+                    if canvas_image.max() <= 1.0:
+                        canvas_image = canvas_image * 255
+            
+                canvas_image = np.clip(canvas_image, 0, 255).astype(np.uint8)
+            
+            # Convert image to PIL
+            if canvas_image.ndim == 2:
+                canvas_image = Image.fromarray(canvas_image).convert("RGB")
+            elif canvas_image.ndim == 3 and canvas_image.shape[2] == 4:
+                canvas_image = Image.fromarray(canvas_image, mode="RGBA").convert("RGB")
+            elif canvas_image.ndim == 3 and canvas_image.shape[2] == 3:
+                canvas_image = Image.fromarray(canvas_image, mode="RGB")
+            else:
+                st.error("Unsupported image format for ROI canvas.")
+                st.stop()
+                
             canvas_result = st_canvas(
                 fill_color="rgba(15, 52, 96, 0.10)",
                 stroke_width=2,
                 stroke_color="#e07b39",
-                background_image=canvas_image,
+                background_image = canvas_image,
                 update_streamlit=True,
                 height=canvas_h,
                 width=canvas_w,
