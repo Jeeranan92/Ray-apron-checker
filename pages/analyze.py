@@ -194,55 +194,46 @@ def show():
                 "คุณสามารถวาดได้หลาย ROI พร้อมกัน  "
                 "แต่ละ ROI จะถูกวิเคราะห์แยกกัน"
             )
-
             
-            # Convert NumPy image to PIL RGB image for drawable canvas
-            if isinstance(display_img, np.ndarray):
-                canvas_image = display_img
+            # Convert display image to PIL RGB for drawable canvas
+            canvas_array = np.asarray(display_img)
             
-                # Ensure image is uint8
-                if canvas_image.dtype != np.uint8:
-                    canvas_image = np.clip(canvas_image, 0, 255).astype(np.uint8)
+            # Handle image data type
+            if canvas_array.dtype != np.uint8:
+                if np.issubdtype(canvas_array.dtype, np.floating):
+                    canvas_array = np.nan_to_num(canvas_array)
             
-                # Convert grayscale to RGB
-                if canvas_image.ndim == 2:
-                    canvas_image = cv2.cvtColor(canvas_image, cv2.COLOR_GRAY2RGB)
+                    if canvas_array.size > 0 and canvas_array.max() <= 1.0 and canvas_array.min() >= 0:
+                        canvas_array = canvas_array * 255
             
-                # Convert RGBA to RGB if needed
-                elif canvas_image.ndim == 3 and canvas_image.shape[2] == 4:
-                    canvas_image = cv2.cvtColor(canvas_image, cv2.COLOR_RGBA2RGB)
+                canvas_array = np.clip(canvas_array, 0, 255).astype(np.uint8)
             
-                canvas_image = Image.fromarray(canvas_image).convert("RGB")
+            # Convert to PIL RGB image
+            if canvas_array.ndim == 2:
+                canvas_image = Image.fromarray(canvas_array).convert("RGB")
+            
+            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 1:
+                canvas_image = Image.fromarray(canvas_array[:, :, 0]).convert("RGB")
+            
+            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 3:
+                canvas_image = Image.fromarray(canvas_array).convert("RGB")
+            
+            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 4:
+                canvas_image = Image.fromarray(canvas_array, mode="RGBA").convert("RGB")
+            
             else:
-                canvas_image = display_img.convert("RGB")
-
-            # Convert NumPy array to PIL Image
-            canvas_image = np.asarray(display_img)
-            
-            # Ensure image is uint8
-            if canvas_image.dtype != np.uint8:
-                if np.issubdtype(canvas_image.dtype, np.floating):
-                    if canvas_image.max() <= 1.0:
-                        canvas_image = canvas_image * 255
-            
-                canvas_image = np.clip(canvas_image, 0, 255).astype(np.uint8)
-            
-            # Convert image to PIL
-            if canvas_image.ndim == 2:
-                canvas_image = Image.fromarray(canvas_image).convert("RGB")
-            elif canvas_image.ndim == 3 and canvas_image.shape[2] == 4:
-                canvas_image = Image.fromarray(canvas_image, mode="RGBA").convert("RGB")
-            elif canvas_image.ndim == 3 and canvas_image.shape[2] == 3:
-                canvas_image = Image.fromarray(canvas_image, mode="RGB")
-            else:
-                st.error("Unsupported image format for ROI canvas.")
+                st.error(f"Unsupported image shape: {canvas_array.shape}")
                 st.stop()
-                
+            
+            # Verify image type
+            assert isinstance(canvas_image, Image.Image)
+
+
             canvas_result = st_canvas(
                 fill_color="rgba(15, 52, 96, 0.10)",
                 stroke_width=2,
                 stroke_color="#e07b39",
-                background_image = canvas_image,
+                background_image=canvas_image,
                 update_streamlit=True,
                 height=canvas_h,
                 width=canvas_w,
