@@ -200,20 +200,18 @@ def show():
             
             # Handle image data type
             if canvas_array.dtype != np.uint8:
-                if np.issubdtype(canvas_array.dtype, np.floating):
-                    canvas_array = np.nan_to_num(canvas_array)
+                canvas_array = np.nan_to_num(canvas_array)
             
-                    if canvas_array.size > 0 and canvas_array.max() <= 1.0 and canvas_array.min() >= 0:
-                        canvas_array = canvas_array * 255
+                if (canvas_array.size > 0
+                        and canvas_array.max() <= 1.0
+                        and canvas_array.min() >= 0):
+                    canvas_array = canvas_array * 255
             
                 canvas_array = np.clip(canvas_array, 0, 255).astype(np.uint8)
             
             # Convert to PIL RGB image
             if canvas_array.ndim == 2:
                 canvas_image = Image.fromarray(canvas_array).convert("RGB")
-            
-            elif canvas_array.ndim == 3 and canvas_array.shape[2] == 1:
-                canvas_image = Image.fromarray(canvas_array[:, :, 0]).convert("RGB")
             
             elif canvas_array.ndim == 3 and canvas_array.shape[2] == 3:
                 canvas_image = Image.fromarray(canvas_array).convert("RGB")
@@ -226,11 +224,23 @@ def show():
                 st.stop()
             
             # Verify image type
-            assert isinstance(canvas_image, Image.Image), type(canvas_image)
+            assert isinstance(canvas_image, Image.Image)
             
             st.write("Canvas image type:", type(canvas_image))
-            st.write("Canvas image shape:", canvas_image.size)
-
+            st.write("Canvas image size:", canvas_image.size)
+            
+            # Create drawable canvas
+            canvas_result = st_canvas(
+                fill_color="rgba(15, 52, 96, 0.10)",
+                stroke_width=2,
+                stroke_color="#e07b39",
+                background_image=canvas_image,
+                update_streamlit=True,
+                height=canvas_h,
+                width=canvas_w,
+                drawing_mode="rect",
+                key="canvas",
+            )
             canvas_result = st_canvas(
                 fill_color="rgba(15, 52, 96, 0.10)",
                 stroke_width=2,
