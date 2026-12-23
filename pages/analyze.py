@@ -226,8 +226,10 @@ def show():
                 st.stop()
             
             # Verify image type
-            assert isinstance(canvas_image, Image.Image)
-
+            assert isinstance(canvas_image, Image.Image), type(canvas_image)
+            
+            st.write("Canvas image type:", type(canvas_image))
+            st.write("Canvas image shape:", canvas_image.size)
 
             canvas_result = st_canvas(
                 fill_color="rgba(15, 52, 96, 0.10)",
